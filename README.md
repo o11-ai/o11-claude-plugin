@@ -1,6 +1,6 @@
-# o11 Wallet for Claude
+# o11 AI for Claude
 
-The [o11-wallet plugin](o11/README.md) bundles ten skills with one remote MCP connection. The source folder is `o11`. It contains the entire runtime. No build or package install is required.
+The [o11-ai plugin](o11/README.md) bundles ten skills with one remote MCP connection. The source folder is `o11`. It contains the entire runtime. No build or package install is required.
 
 Version 0.3.0 is a review candidate. It shares the o11 MCP URL with other clients. **The server change is pending. Do not connect this build to production until the restricted grant is available.** Offline validation checks the bundle only.
 

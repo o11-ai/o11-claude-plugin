@@ -17,7 +17,7 @@ const skills = {
   selling: ["seller_listings","seller_listing","seller_orders","seller_buyers","seller_payouts","seller_activity","seller_changes","seller_link","create_listing","update_listing","verify_listing","submit_listing","sync_payouts","pause_listing","delete_listing","block_buyer"],
   operations: ["sandbox_list","sandbox_providers","sandbox_pricing","sandbox_sizes","kit_read","kit_pause_schedule","kit_run","kit_inventory","kit_publisher","kit_remove","kit_profile","kit_create","kit_withdraw"],
 };
-const files = [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", "logo.png",
+const files = [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", ".claude-plugin/icon.png",
   ...Object.keys(skills).map(name => "skills/" + name + "/SKILL.md")];
 
 test("the runtime contains only the reviewed text files and icon", () => {
@@ -27,7 +27,7 @@ test("the runtime contains only the reviewed text files and icon", () => {
     if (stat.isDirectory()) continue;
     expect(stat.isFile()).toBe(true);
     found.push(name);
-    if (name === "logo.png") continue;
+    if (name === ".claude-plugin/icon.png") continue;
     expect(stat.size).toBeLessThan(256 * 1024);
     expect(read(name)).not.toMatch(/\0|\uFFFD|\$\{|^allowed-tools:|!\x60|^hooks:/m);
   }
@@ -37,9 +37,9 @@ test("the runtime contains only the reviewed text files and icon", () => {
 
 test("the directory listing identifies o11 and links to the right public pages", () => {
   const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
-  expect(manifest.name).toBe("o11-wallet");
-  expect(manifest.displayName).toBe("o11 Wallet");
-  expect(manifest.author).toEqual({ name: "o11.ai", url: "https://o11.ai" });
+  expect(manifest.name).toBe("o11-ai");
+  expect(manifest.displayName).toBe("o11 AI");
+  expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
   expect(manifest.version).toBe("0.3.0");
   expect(manifest.license).toBe("MIT");
   expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
@@ -51,7 +51,7 @@ test("the directory listing identifies o11 and links to the right public pages",
 
 test("the listing icon matches the reviewed square PNG from https://o11.ai/logo.png", () => {
   const { icon } = JSON.parse(read(".claude-plugin/plugin.json"));
-  expect(icon).toBe("./logo.png");
+  expect(icon).toBe("./.claude-plugin/icon.png");
   const png = readFileSync(join(root, icon));
   expect(png.length).toBeLessThan(2_000_000);
   expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");

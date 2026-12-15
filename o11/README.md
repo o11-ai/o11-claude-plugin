@@ -8,9 +8,9 @@ Ask Claude to match yesterday’s charges to jobs, separate pending holds from s
 
 Start a fresh connection for this plugin. Never reuse a general o11 token or switch to another o11 connection to get a missing tool. In Claude chat or Cowork, open the plugin's Connectors section. In Claude Code, use `/mcp`.
 
-In Claude Code, check which server is active in `/mcp`. An existing server at `https://go.o11.ai/mcp` can [take precedence over the plugin](https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence) and omit its profile header. If that happens, stop before signing in. Try a separate session with only the plugin’s o11 server enabled. If your organization manages the other server, ask your admin to check the configuration.
+Choose `https://go.o11.ai/mcp/claude-directory` for the plugin. You can keep your normal o11 connection at `https://go.o11.ai/mcp` enabled. The two connections use separate grants. If you used an earlier preview, sign in again on the new path.
 
-The client must send `x-o11-profile: claude-directory` on every MCP request. This public header requests a restricted sign-in. The server stores the restriction on the grant. Removing the header cannot expand it. The HTTP 401 challenge must request exactly `wallet:claude-directory offline_access`. The first scope restricts access to this profile. The second allows the client to refresh access.
+The HTTP 401 challenge must request exactly `wallet:claude-directory offline_access`. The first scope restricts access to this profile. The second allows the client to refresh access.
 
 Sign in on o11, choose the workspace and existing cards or wallets, then review each permission. Choose only the tasks you want to delegate. Management permissions can authorize changes across the workspace, including removing people, closing cards, sending email and changing public seller prices. Access can renew until it expires or you revoke it.
 
@@ -66,7 +66,7 @@ Up to 119 tools are available across ten skills. Each skill separates lookups fr
 
 ## What gets sent and stored
 
-Claude sends the profile header, OAuth access token, client metadata and selected tool arguments to `https://go.o11.ai/mcp` over HTTPS. Results return to Claude. The plugin runs no local server, script or hook. It has no local database. Claude manages the connection and its own conversation history.
+Claude sends the OAuth access token, client metadata and selected tool arguments to `https://go.o11.ai/mcp/claude-directory` over HTTPS. Results return to Claude. The plugin runs no local server, script or hook. It has no local database. Claude manages the connection and its own conversation history.
 
 o11 reads and stores account, grant, audit, financial, support and workspace records. Depending on your requests, these can include names, email, roles, identifiers, masked payment details, balances, tax and billing details, delivery addresses, phone numbers, orders, searches, job status, workflow logs and customer records. Public reviews and seller profiles can be visible to others. Send only requested data. Support tickets include a reason, client information and up to the previous 30 minutes of calls and refusals on this connection and card. Only request a ticket or reply when you want it sent. To file a ticket the client must declare that you asked. The service cannot independently verify your conversation.
 

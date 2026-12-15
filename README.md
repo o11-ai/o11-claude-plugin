@@ -2,7 +2,7 @@
 
 [o11 Wallet](o11/README.md) connects Claude to your o11 workspace. The `agent-wallet-for-o11` plugin includes ten skills and one remote MCP server. All plugin files are in `o11/`. No build or package install is required.
 
-**Version 0.3.0 is for review only.** Wait for the server to support restricted access before connecting. If sign-in requests `wallet:tools`, stop. This plugin requires `wallet:claude-directory offline_access` on the shared o11 MCP endpoint.
+**Version 0.3.1 is for review only.** Wait for the server to support restricted access before connecting. If sign-in requests `wallet:tools`, stop. This plugin requires `wallet:claude-directory offline_access` at `https://go.o11.ai/mcp/claude-directory`.
 
 ## Offline checks
 
@@ -20,10 +20,10 @@ The tests inspect files and a synthetic inventory of 119 tools. They make no net
 
 Once the server supports restricted access, use an approved test account in each supported Claude client. Verify chat, Cowork and Claude Code separately.
 
-1. Start a fresh connection to `https://go.o11.ai/mcp`. Confirm that the client sends `x-o11-profile: claude-directory` on every MCP request, including the first unauthenticated request.
+1. Keep the normal o11 connection at `https://go.o11.ai/mcp` enabled. Start a fresh plugin connection to `https://go.o11.ai/mcp/claude-directory`. Confirm both servers appear separately.
 2. Verify that the HTTP 401 challenge requests exactly `wallet:claude-directory offline_access` and that the client requests and receives only those scopes. Check the consent screen and sanitized client or server diagnostics. Keep tokens out of logs and chat.
 3. Compare the complete paginated tool list with the [reviewed inventory](o11/README.md#tools). A workspace may expose fewer tools. Stop before any tool call if any check fails or cannot be verified. Never reuse a general o11 token.
-4. Verify that the server rejects a general grant with this profile and keeps a directory grant restricted even if the profile header is dropped. Repeat after a token refresh. Check all ten skills only after the connection passes these checks.
+4. Verify that each server rejects the other server’s token and that each skill uses only the plugin connection. Repeat after a token refresh. Check all ten skills only after the connection passes these checks.
 
 The [directory checklist](https://claude.com/docs/plugins/pre-submission-checklist) and [submission guide](https://claude.com/docs/plugins/submit) describe the separate repository and policy checks.
 

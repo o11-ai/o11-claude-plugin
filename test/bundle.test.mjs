@@ -40,7 +40,7 @@ test("the directory listing identifies o11 and links to the right public pages",
   expect(manifest.name).toBe("agent-wallet-for-o11");
   expect(manifest.displayName).toBe("o11 Wallet");
   expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
-  expect(manifest.version).toBe("0.3.0");
+  expect(manifest.version).toBe("0.3.1");
   expect(manifest.license).toBe("MIT");
   expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
   expect(manifest.documentationUrl).toBe(manifest.repository + "/blob/main/o11/README.md");
@@ -61,12 +61,11 @@ test("the listing icon matches the reviewed square PNG from https://o11.ai/logo.
     .toBe("3d281f9e0ecd2cee58ebbfd4c901c13073609348f3a843446d7c32c4f4af61ee");
 });
 
-test("one HTTPS server with just the public directory profile header", () => {
+test("the plugin has a distinct HTTPS audience and needs no custom headers", () => {
   expect(JSON.parse(read(".mcp.json"))).toEqual({ mcpServers: {
     o11: {
       type: "http",
-      url: "https://go.o11.ai/mcp",
-      headers: { "x-o11-profile": "claude-directory" },
+      url: "https://go.o11.ai/mcp/claude-directory",
     },
   } });
 });
@@ -75,7 +74,7 @@ test("setup and every skill require a fresh, verified directory grant before too
   for (const file of ["README.md", ...files.filter(file => file.endsWith("/SKILL.md"))]) {
     const instructions = read(file);
     expect(instructions).toContain("fresh");
-    expect(instructions).toContain("x-o11-profile: claude-directory");
+    expect(instructions).toContain("https://go.o11.ai/mcp/claude-directory");
     expect(instructions).toContain("HTTP 401 challenge");
     expect(instructions).toContain("wallet:claude-directory offline_access");
     expect(instructions).toContain("general o11 token");

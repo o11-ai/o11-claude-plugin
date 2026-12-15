@@ -2,10 +2,7 @@
   "mcpServers": {
     "o11": {
       "type": "http",
-      "url": "https://go.o11.ai/mcp",
-      "headers": {
-        "x-o11-profile": "claude-directory"
-      }
+      "url": "https://go.o11.ai/mcp/claude-directory"
     }
   }
 }

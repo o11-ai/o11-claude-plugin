@@ -1,0 +1,17 @@
+{
+  "name": "o11",
+  "version": "0.2.0",
+  "description": "Compare o11 prices, reconcile spending and manage workspace access, billing, seller listings, kits and support.",
+  "author": {
+    "name": "o11",
+    "url": "https://o11.ai"
+  },
+  "homepage": "https://o11.ai",
+  "license": "MIT",
+  "keywords": [
+    "wallet",
+    "billing",
+    "catalog",
+    "support"
+  ]
+}

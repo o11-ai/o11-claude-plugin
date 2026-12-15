@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "o11": {
+      "type": "http",
+      "url": "https://go.o11.ai/mcp/directory"
+    }
+  }
+}

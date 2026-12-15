@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 
@@ -16,31 +17,72 @@ const skills = {
   selling: ["seller_listings","seller_listing","seller_orders","seller_buyers","seller_payouts","seller_activity","seller_changes","seller_link","create_listing","update_listing","verify_listing","submit_listing","sync_payouts","pause_listing","delete_listing","block_buyer"],
   operations: ["sandbox_list","sandbox_providers","sandbox_pricing","sandbox_sizes","kit_read","kit_pause_schedule","kit_run","kit_inventory","kit_publisher","kit_remove","kit_profile","kit_create","kit_withdraw"],
 };
-const files = [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE",
+const files = [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", "logo.png",
   ...Object.keys(skills).map(name => "skills/" + name + "/SKILL.md")];
 
-test("the runtime contains only the reviewed text files", () => {
+test("the runtime contains only the reviewed text files and icon", () => {
   const found = [];
   for (const name of readdirSync(root, { recursive: true })) {
     const stat = lstatSync(join(root, name));
     if (stat.isDirectory()) continue;
     expect(stat.isFile()).toBe(true);
-    expect(stat.size).toBeLessThan(256 * 1024);
     found.push(name);
+    if (name === "logo.png") continue;
+    expect(stat.size).toBeLessThan(256 * 1024);
     expect(read(name)).not.toMatch(/\0|\uFFFD|\$\{|^allowed-tools:|!\x60|^hooks:/m);
   }
   expect(found.sort()).toEqual([...files].sort());
-  const manifest = JSON.parse(read(files.find(file => file.endsWith("plugin.json"))));
-  expect(manifest.name).toBe("o11");
-  expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
-  expect(manifest.license).toBe("MIT");
   expect(read("README.md").replace(/```[^]*?```/g, "").trim().split(/\s+/).length).toBeGreaterThanOrEqual(40);
 });
 
-test("one fixed directory audience with no local launcher or custom headers", () => {
+test("the directory listing identifies o11 and links to the right public pages", () => {
+  const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
+  expect(manifest.name).toBe("o11-wallet");
+  expect(manifest.displayName).toBe("o11 Wallet");
+  expect(manifest.author).toEqual({ name: "o11.ai", url: "https://o11.ai" });
+  expect(manifest.version).toBe("0.3.0");
+  expect(manifest.license).toBe("MIT");
+  expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
+  expect(manifest.documentationUrl).toBe(manifest.repository + "/blob/main/o11/README.md");
+  expect(manifest.supportUrl).toBe("https://o11.ai/support");
+  expect(manifest.privacyPolicyUrl).toBe("https://o11.ai/privacy-policy");
+  expect(manifest.termsOfServiceUrl).toBe("https://o11.ai/terms-of-service");
+});
+
+test("the listing icon matches the reviewed square PNG from https://o11.ai/logo.png", () => {
+  const { icon } = JSON.parse(read(".claude-plugin/plugin.json"));
+  expect(icon).toBe("./logo.png");
+  const png = readFileSync(join(root, icon));
+  expect(png.length).toBeLessThan(2_000_000);
+  expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+  expect(png.readUInt32BE(16)).toBe(512);
+  expect(png.readUInt32BE(20)).toBe(512);
+  expect(createHash("sha256").update(png).digest("hex"))
+    .toBe("3d281f9e0ecd2cee58ebbfd4c901c13073609348f3a843446d7c32c4f4af61ee");
+});
+
+test("one HTTPS server with just the public directory profile header", () => {
   expect(JSON.parse(read(".mcp.json"))).toEqual({ mcpServers: {
-    o11: { type: "http", url: "https://go.o11.ai/mcp/directory" },
+    o11: {
+      type: "http",
+      url: "https://go.o11.ai/mcp",
+      headers: { "x-o11-profile": "claude-directory" },
+    },
   } });
+});
+
+test("setup and every skill require a fresh, verified directory grant before tool calls", () => {
+  for (const file of ["README.md", ...files.filter(file => file.endsWith("/SKILL.md"))]) {
+    const instructions = read(file);
+    expect(instructions).toContain("fresh");
+    expect(instructions).toContain("x-o11-profile: claude-directory");
+    expect(instructions).toContain("HTTP 401 challenge");
+    expect(instructions).toContain("wallet:claude-directory offline_access");
+    expect(instructions).toContain("general o11 token");
+    expect(instructions).toMatch(/Before any tool call,[^\n]+lists only tools/);
+    expect(instructions).toContain("cannot be verified");
+    expect(instructions).toContain("connection_permissions");
+  }
 });
 
 test("skill dependencies match the synthetic directory inventory", () => {

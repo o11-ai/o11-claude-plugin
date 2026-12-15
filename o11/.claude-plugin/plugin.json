@@ -1,17 +1,26 @@
 {
-  "name": "o11",
-  "version": "0.2.0",
-  "description": "Compare o11 prices, reconcile spending and manage workspace access, billing, seller listings, kits and support.",
+  "name": "o11-wallet",
+  "displayName": "o11 Wallet",
+  "version": "0.3.0",
+  "description": "Compare tool and product prices, reconcile o11 charges, track orders and manage workspace access, billing and seller listings.",
   "author": {
-    "name": "o11",
+    "name": "o11.ai",
     "url": "https://o11.ai"
   },
   "homepage": "https://o11.ai",
+  "repository": "https://github.com/o11-ai/o11-claude-plugin",
+  "documentationUrl": "https://github.com/o11-ai/o11-claude-plugin/blob/main/o11/README.md",
+  "supportUrl": "https://o11.ai/support",
+  "privacyPolicyUrl": "https://o11.ai/privacy-policy",
+  "termsOfServiceUrl": "https://o11.ai/terms-of-service",
+  "icon": "./logo.png",
   "license": "MIT",
   "keywords": [
     "wallet",
     "billing",
     "catalog",
+    "shopping",
+    "orders",
     "support"
   ]
 }

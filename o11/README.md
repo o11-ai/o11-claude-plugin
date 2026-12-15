@@ -1,12 +1,16 @@
-# o11 for Claude
+# o11 Wallet for Claude
 
-Compare tool prices, look up products, reconcile charges and manage your o11 workspace in Claude. This review build depends on a dedicated endpoint. Live availability and sign-in are unverified.
+Compare tool prices, look up products, reconcile charges and manage your o11 workspace in Claude. The `o11-wallet` plugin shares the o11 MCP endpoint. **This is a review build. Wait for the server update before connecting.**
 
 ## Connect
 
-In Claude chat or Cowork, open the plugin's Connectors section. In Claude Code, use `/mcp`. Sign in on o11, choose the workspace and existing cards or wallets, then review each permission. Choose only the tasks you want to delegate. Management permissions can authorize changes across the workspace, including removing people, closing cards, sending email and changing public seller prices. Access can renew until it expires or you revoke it.
+Start a fresh connection for this plugin. Never reuse a general o11 token or switch to another o11 connection to get a missing tool. In Claude chat or Cowork, open the plugin's Connectors section. In Claude Code, use `/mcp`.
 
-If a tool is missing, check the selected scope, your workspace role, feature availability and organization settings. Never paste keys or login codes into chat. For an uncertain result, check existing records before retrying.
+The client must send `x-o11-profile: claude-directory` on every MCP request. This public header requests a restricted sign-in. The server stores the restriction on the grant. Removing the header cannot expand it. The HTTP 401 challenge must request exactly `wallet:claude-directory offline_access`. The first scope restricts access to this profile. The second allows the client to refresh access.
+
+Sign in on o11, choose the workspace and existing cards or wallets, then review each permission. Choose only the tasks you want to delegate. Management permissions can authorize changes across the workspace, including removing people, closing cards, sending email and changing public seller prices. Access can renew until it expires or you revoke it.
+
+Before any tool call, check that the connection lists only tools in [Tools](#tools). Check the signed-in grant with the read-only connection_permissions tool. Its profile must be claude-directory. Stop if the profile cannot be verified. Your workspace role, permissions, feature availability and organization settings may limit the list. Never paste keys or login codes into chat. For an uncertain result, check existing records before retrying.
 
 Try these requests.
 
@@ -58,10 +62,10 @@ Up to 119 tools are available across ten skills. Each skill separates lookups fr
 
 ## What gets sent and stored
 
-Claude sends OAuth authentication, client metadata and selected tool arguments to `https://go.o11.ai/mcp/directory` over HTTPS. Results return to Claude. The plugin runs no local server, script or hook. It has no local database. Claude manages the connection and its own conversation history.
+Claude sends the profile header, OAuth access token, client metadata and selected tool arguments to `https://go.o11.ai/mcp` over HTTPS. Results return to Claude. The plugin runs no local server, script or hook. It has no local database. Claude manages the connection and its own conversation history.
 
-o11 reads and stores account, grant, audit, financial, support and workspace records. Depending on your requests, these can include names, email, roles, identifiers, masked payment details, balances, tax and billing details, delivery addresses, phone numbers, orders, searches, job status, workflow logs and customer records. Public reviews and seller profiles can be visible to others. Send only requested data. Support tickets include a reason, client information and the previous 30 minutes of calls and refusals on this connection and card. Only request a ticket or reply when you want it sent.
+o11 reads and stores account, grant, audit, financial, support and workspace records. Depending on your requests, these can include names, email, roles, identifiers, masked payment details, balances, tax and billing details, delivery addresses, phone numbers, orders, searches, job status, workflow logs and customer records. Public reviews and seller profiles can be visible to others. Send only requested data. Support tickets include a reason, client information and up to the previous 30 minutes of calls and refusals on this connection and card. Only request a ticket or reply when you want it sent. To file a ticket the client must declare that you asked. The service cannot independently verify your conversation.
 
-The only direct connector is o11. Depending on the tool, o11 can share data with Stripe for payments and statements, EU VIES for VAT validation, Channel3 for product searches, Google Gemini for listing matching, account providers for setup or health checks, pricing services for rate information, seller websites for verification and automatic price list updates every 15 minutes and email services for invitations and invoices. Hosting and analytics services including PostHog can process identifiers, client details, operation names, timing, errors and usage. Never share credentials, private links or conversation transcripts with a tool.
+The skills communicate only through the declared o11 connector. They do not run scripts or contact other services directly. Depending on the tool, o11 can share data with Stripe for payments and statements, EU VIES for VAT validation, Channel3 for product searches, Google Gemini for listing matching, account providers for setup or health checks, pricing services for rate information, seller websites for verification and automatic price list updates every 15 minutes and email services for invitations and invoices. Hosting and analytics services including PostHog can process identifiers, client details, operation names, timing, errors and usage. Never share credentials, private links or conversation transcripts with a tool.
 
-o11 retains records as needed to operate the service, meet legal obligations and resolve disputes. Disconnect in Claude and revoke the agent in o11 to end access. This leaves existing records and subscriptions in place. Contact [support@o11.ai](mailto:support@o11.ai) for help or deletion requests. See the [privacy policy](https://o11.ai/privacy-policy) and [terms](https://o11.ai/terms-of-service).
+The plugin is for adults managing their own or their organization’s workspace. o11 can keep records for longer than 30 days. Access can renew for another 90 days at a time. The support evidence window does not set a deletion deadline. o11 retains records as needed to operate the service, meet legal obligations and resolve disputes. Disconnect in Claude and revoke the agent in o11 to end access. This leaves existing records and subscriptions in place. See [o11 Support](https://o11.ai/support) or contact [support@o11.ai](mailto:support@o11.ai) for help or deletion requests. See the [privacy policy](https://o11.ai/privacy-policy) and [terms](https://o11.ai/terms-of-service).

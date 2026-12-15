@@ -1,8 +1,8 @@
-# o11 AI for Claude
+# o11 Wallet for Claude
 
-The [agent-wallet-for-o11 plugin](o11/README.md) bundles ten skills with one remote MCP connection. The source folder is `o11`. It contains the entire runtime. No build or package install is required.
+[o11 Wallet](o11/README.md) connects Claude to your o11 workspace. The `agent-wallet-for-o11` plugin includes ten skills and one remote MCP server. All plugin files are in `o11/`. No build or package install is required.
 
-Version 0.3.0 is a review candidate. It shares the o11 MCP URL with other clients. **The server change is pending. Do not connect this build to production until the restricted grant is available.** Offline validation checks the bundle only.
+**Version 0.3.0 is for review only.** Wait for the server to support restricted access before connecting. If sign-in requests `wallet:tools`, stop. This plugin requires `wallet:claude-directory offline_access` on the shared o11 MCP endpoint.
 
 ## Offline checks
 
@@ -18,7 +18,7 @@ The tests inspect files and a synthetic inventory of 119 tools. They make no net
 
 ## Release checks
 
-Use an approved test account in each supported Claude client. Verify chat, Cowork and Claude Code separately.
+Once the server supports restricted access, use an approved test account in each supported Claude client. Verify chat, Cowork and Claude Code separately.
 
 1. Start a fresh connection to `https://go.o11.ai/mcp`. Confirm that the client sends `x-o11-profile: claude-directory` on every MCP request, including the first unauthenticated request.
 2. Verify that the HTTP 401 challenge requests exactly `wallet:claude-directory offline_access` and that the client requests and receives only those scopes. Check the consent screen and sanitized client or server diagnostics. Keep tokens out of logs and chat.

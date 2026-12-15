@@ -1,8 +1,10 @@
-# o11 AI for Claude
+# o11 Wallet for Claude
 
-Compare tool prices, look up products, reconcile charges and manage your o11 workspace in Claude. The `agent-wallet-for-o11` plugin shares the o11 MCP endpoint. **This is a review build. Wait for the server update before connecting.**
+Ask Claude to match yesterday’s charges to jobs, separate pending holds from settled costs and compare prices for the next run. o11 Wallet connects to your [o11 workspace](https://o11.ai) through the `agent-wallet-for-o11` plugin.
 
-## Connect
+**This build is for review only.** Wait for the server update before connecting. If sign-in requests `wallet:tools`, stop. That scope allows general wallet access. This plugin requires a restricted connection.
+
+## Connect after the server update
 
 Start a fresh connection for this plugin. Never reuse a general o11 token or switch to another o11 connection to get a missing tool. In Claude chat or Cowork, open the plugin's Connectors section. In Claude Code, use `/mcp`.
 
@@ -10,15 +12,15 @@ The client must send `x-o11-profile: claude-directory` on every MCP request. Thi
 
 Sign in on o11, choose the workspace and existing cards or wallets, then review each permission. Choose only the tasks you want to delegate. Management permissions can authorize changes across the workspace, including removing people, closing cards, sending email and changing public seller prices. Access can renew until it expires or you revoke it.
 
-Before any tool call, check that the connection lists only tools in [Tools](#tools). Check the signed-in grant with the read-only connection_permissions tool. Its profile must be claude-directory. Stop if the profile cannot be verified. Your workspace role, permissions, feature availability and organization settings may limit the list. Never paste keys or login codes into chat. For an uncertain result, check existing records before retrying.
+Before any tool call, check that the connection lists only tools in [Tools](#tools). Run the read-only `connection_permissions` tool first. Its `profile` must be `claude-directory`. Stop if the profile cannot be verified. Your workspace role, permissions, feature availability and organization settings may limit the list. Never paste keys or login codes into chat. For an uncertain result, check existing records before retrying.
 
-Try these requests.
+## Try it
 
-- “Reconcile yesterday's charges and show pending holds separately.”
-- “Compare published o11 rates for shopping and existing image search.”
-- “Find mugs under $25. Show store prices without placing an order.”
-- “Which memberships and agent permissions are still active?”
-- “List open support tickets without sending anything.”
+- “Which job cost the most yesterday? Show pending holds separately.”
+- “Compare the published rates for shopping searches and image searches on o11.”
+- “My twelve mugs need a friend. Find mugs under $25 and show me prices only.”
+- “Who still has access to this workspace, and what can their agents do?”
+- “Which support tickets are still open? Don’t send a reply.”
 
 ## Providers and shopping
 
@@ -41,9 +43,9 @@ Product searches query Channel3 and o11's seller index. Stores and sellers vary 
 
 ## Money and authorization
 
-o11 processes financial transactions. This connection reads funding limits and existing payment status. It cannot create a checkout, charge a saved method, change the default payment method or transfer funds. The person can save a card through a Stripe setup link. An existing billing arrangement may use a newly saved card. Disabling auto-reload also saves the supplied amounts and clears its pause marker.
+o11 processes financial transactions. This connection reads funding limits and existing payment status. It cannot create a checkout, charge a saved method, change the default payment method or transfer funds. You can save a card through a Stripe setup link. An existing billing arrangement may use a newly saved card. Disabling auto-reload also saves the supplied amounts and clears its pause marker.
 
-Each purchase or renewal needs the person's own approval of the exact item and price outside Claude. This plugin offers neither purchase nor renewal authorization. It can request cancellation, stop renewals or disable auto-reload. Existing services, outstanding charges and work already done can still settle. Card limits and quoted estimates never constitute approval. A USD micro is one millionth of a dollar.
+You must approve the exact item and price yourself outside Claude for every purchase or renewal. The plugin can request cancellation, stop renewals or disable auto-reload. Existing services, outstanding charges and work already done can still settle. Card limits and quoted estimates never constitute approval. A USD micro is one millionth of a dollar.
 
 ## Tools
 

@@ -134,3 +134,10 @@ test("no payment execution, generic runner, login bridge or automatic reporting 
   expect(text).toContain("Existing image search");
   expect(text).toContain("Shopping results");
 });
+
+test("distinguishes the skill destination from service-side processing and retention", () => {
+  const disclosure = read("README.md").split("## What gets sent and stored")[1];
+  for (const phrase of ["only through the declared o11 connector", "PostHog", "filtered listing search text",
+    "error messages and rating reasons", "200 characters per field", "longer than 30 days", "previous 30 minutes", "for adults"])
+    expect(disclosure).toContain(phrase);
+});

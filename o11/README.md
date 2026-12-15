@@ -1,6 +1,6 @@
 # o11 AI for Claude
 
-Compare tool prices, look up products, reconcile charges and manage your o11 workspace in Claude. The `o11-ai` plugin shares the o11 MCP endpoint. **This is a review build. Wait for the server update before connecting.**
+Compare tool prices, look up products, reconcile charges and manage your o11 workspace in Claude. The `agent-wallet-for-o11` plugin shares the o11 MCP endpoint. **This is a review build. Wait for the server update before connecting.**
 
 ## Connect
 

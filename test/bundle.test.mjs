@@ -37,7 +37,7 @@ test("the runtime contains only the reviewed text files and icon", () => {
 
 test("the directory listing identifies o11 and links to the right public pages", () => {
   const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
-  expect(manifest.name).toBe("o11-ai");
+  expect(manifest.name).toBe("agent-wallet-for-o11");
   expect(manifest.displayName).toBe("o11 AI");
   expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
   expect(manifest.version).toBe("0.3.0");

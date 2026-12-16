@@ -41,11 +41,11 @@ test("the directory listing identifies o11 and links to the right public pages",
     "name", "displayName", "version", "description", "author", "homepage", "repository",
     "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl", "icon", "license", "keywords",
   ].sort());
-  expect(manifest.name).toBe("agent-wallet-for-o11");
+  expect(manifest.name).toBe("o11");
   expect(manifest.displayName).toBe("o11 Wallet");
   expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
-  expect(manifest.version).toBe("0.3.3");
-  expect(read("../README.md")).toContain("Version " + manifest.version + " is for review only.");
+  expect(manifest.version).toBe("0.3.4");
+  expect(read("../README.md")).toContain("Version " + manifest.version + " uses the restricted directory connection.");
   expect(manifest.license).toBe("MIT");
   expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
   expect(manifest.documentationUrl).toBe(manifest.repository + "/blob/main/o11/README.md");

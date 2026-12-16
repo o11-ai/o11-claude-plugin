@@ -1,10 +1,10 @@
 # o11 Wallet for Claude
 
-Ask Claude to match yesterday’s charges to jobs, separate pending holds from settled costs and compare prices for the next run. o11 Wallet connects to your [o11 workspace](https://o11.ai) through the `agent-wallet-for-o11` plugin.
+Ask Claude to match yesterday’s charges to jobs, separate pending holds from settled costs and compare prices for the next run. o11 Wallet connects to your [o11 workspace](https://o11.ai) through the `o11` plugin.
 
-**This build is for review only.** Wait for the server update before connecting. If sign-in requests `wallet:tools`, stop. That scope allows general wallet access. This plugin requires a restricted connection.
+If sign-in requests `wallet:tools`, stop. That scope allows general wallet access. This plugin requires a restricted connection.
 
-## Connect after the server update
+## Connect
 
 Start a fresh connection for this plugin. Never reuse a general o11 token or switch to another o11 connection to get a missing tool. In Claude chat or Cowork, open the plugin's Connectors section. In Claude Code, use `/mcp`.
 

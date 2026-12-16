@@ -1,7 +1,7 @@
 {
-  "name": "agent-wallet-for-o11",
+  "name": "o11",
   "displayName": "o11 Wallet",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "See what your agents spent on o11, compare tool and product prices, track orders, check seller activity and manage billing and access.",
   "author": {
     "name": "o11 Wallet Team",

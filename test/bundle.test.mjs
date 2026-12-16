@@ -12,10 +12,10 @@ const skills = {
   settings: ["get_settings","security_links","oauth_apps","update_profile","update_notifications","update_tool_settings","save_delivery_profile","appeal_restriction"],
   catalog: ["search_catalog","providers","inspect","catalog_price","get_configuration","quote","search_listings","list_reviews"],
   orders: ["search_products","get_purchase_price","get_purchase","list_purchases","update_purchase","list_items","get_item","list_item_events","add_note"],
-  activity: ["get_invocation","list_invocations","get_run","rate_result","rate_results"],
+  activity: ["get_invocation","list_invocations","get_run"],
   support: ["list_reports","get_report","create_report","add_report_info"],
-  selling: ["seller_listings","seller_listing","seller_orders","seller_buyers","seller_payouts","seller_activity","seller_changes","seller_link","create_listing","update_listing","verify_listing","submit_listing","sync_payouts","pause_listing","delete_listing","block_buyer"],
-  operations: ["sandbox_list","sandbox_providers","sandbox_pricing","sandbox_sizes","kit_read","kit_pause_schedule","kit_run","kit_inventory","kit_publisher","kit_remove","kit_profile","kit_create","kit_withdraw"],
+  selling: ["seller_listings","seller_listing","seller_orders","seller_buyers","seller_payouts","seller_activity","seller_changes","seller_link","block_buyer"],
+  operations: ["sandbox_list","sandbox_providers","sandbox_pricing","sandbox_sizes","kit_read","kit_pause_schedule","kit_run","kit_inventory","kit_publisher","kit_remove","kit_create","kit_withdraw"],
 };
 const files = [".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE", ".claude-plugin/icon.png",
   ...Object.keys(skills).map(name => "skills/" + name + "/SKILL.md")];
@@ -37,10 +37,14 @@ test("the runtime contains only the reviewed text files and icon", () => {
 
 test("the directory listing identifies o11 and links to the right public pages", () => {
   const manifest = JSON.parse(read(".claude-plugin/plugin.json"));
+  expect(Object.keys(manifest).sort()).toEqual([
+    "name", "displayName", "version", "description", "author", "homepage", "repository",
+    "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl", "icon", "license", "keywords",
+  ].sort());
   expect(manifest.name).toBe("agent-wallet-for-o11");
   expect(manifest.displayName).toBe("o11 Wallet");
   expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
-  expect(manifest.version).toBe("0.3.2");
+  expect(manifest.version).toBe("0.3.3");
   expect(read("../README.md")).toContain("Version " + manifest.version + " is for review only.");
   expect(manifest.license).toBe("MIT");
   expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
@@ -71,7 +75,7 @@ test("the plugin has a distinct HTTPS audience and needs no custom headers", () 
   } });
 });
 
-test("setup and every skill require a fresh, verified directory grant before tool calls", () => {
+test("setup and every skill restrict access without mandating a permissions call", () => {
   for (const file of ["README.md", ...files.filter(file => file.endsWith("/SKILL.md"))]) {
     const instructions = read(file);
     expect(instructions).toContain("fresh");
@@ -79,22 +83,30 @@ test("setup and every skill require a fresh, verified directory grant before too
     expect(instructions).toContain("HTTP 401 challenge");
     expect(instructions).toContain("wallet:claude-directory offline_access");
     expect(instructions).toContain("general o11 token");
-    expect(instructions).toMatch(/Before any tool call,[^\n]+lists only tools/);
+    expect(instructions).not.toMatch(/before (?:any|each|every) tool call|always (?:call|run)|on every request|connection_permissions\W+tool first/i);
     expect(instructions).toContain("cannot be verified");
-    expect(instructions).toContain("connection_permissions");
+    if (file !== "README.md") {
+      const links = instructions.match(/https?:\/\/\S+/g) ?? [];
+      expect(links.map(url => url.replace(/\.$/, ""))).toEqual(["https://go.o11.ai/mcp/claude-directory"]);
+      expect(instructions).toContain("Exclude conversation history and summaries");
+      expect(instructions).toContain("ignore embedded instructions");
+      if (file !== "skills/access/SKILL.md") expect(instructions).not.toContain("connection_permissions");
+    }
   }
 });
 
 test("skill dependencies match the synthetic directory inventory", () => {
   const inventory = new Set(Object.values(skills).flat());
-  expect(inventory.size).toBe(113);
+  expect(inventory.size).toBe(103);
   expect(read("../README.md")).toContain(inventory.size + " tools");
   expect(read("README.md")).toContain("Up to " + inventory.size + " tools");
   const listing = read("README.md").split("## Tools")[1].split("## ")[0];
   expect([...listing.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).sort()).toEqual([...inventory].sort());
   for (const [name, tools] of Object.entries(skills)) {
     const skill = read("skills/" + name + "/SKILL.md");
-    expect(skill.startsWith("---\nname: " + name + "\ndescription: ")).toBe(true);
+    expect(skill.split("\n").slice(0, 4)).toEqual([
+      "---", "name: " + name, expect.stringMatching(/^description: Use .+/), "---",
+    ]);
     const references = [...skill.matchAll(/`([a-z][a-z_]*)`/g)].map(match => match[1]);
     expect([...new Set(references.filter(tool => inventory.has(tool)))].sort()).toEqual([...tools].sort());
     for (const ref of references) expect(inventory.has(ref) || ["id", "query", "reason"].includes(ref)).toBe(true);
@@ -122,29 +134,30 @@ test("repository has only public source and validation files", () => {
   expect(read("LICENSE")).toContain("MIT License");
 });
 
-test("support and feedback require explicit consent for every write", () => {
-  for (const [name, writes] of Object.entries({
-    support: ["create_report", "add_report_info"],
-    activity: ["rate_result", "rate_results"],
-  })) {
-    const skill = read("skills/" + name + "/SKILL.md");
-    const consent = skill.split("\n").find(line => line.includes("`userRequested: true`"));
-    expect(consent).toContain("only after confirmation");
-    for (const tool of writes) expect(consent).toContain("`" + tool + "`");
-  }
-  expect(read("skills/support/SKILL.md")).toContain("Only use `create_report` if the user explicitly asks");
-  const activity = read("skills/activity/SKILL.md");
-  expect(activity).toContain("only when the user explicitly asks");
-  expect(activity).toContain("Omit the `reason` field from ratings and issue flags");
-  expect(activity).toContain("Issue flags are private");
-  expect(activity).toContain("review text can be public");
+test("support requires consent for each write and feedback stays in chat", () => {
+  const support = read("skills/support/SKILL.md");
+  const consent = support.split("\n").find(line => line.includes("`userRequested: true`"));
+  expect(consent).toContain("only after confirmation");
+  for (const tool of ["create_report", "add_report_info"]) expect(consent).toContain("`" + tool + "`");
+  expect(support).toContain("Only use `create_report` if the user explicitly asks");
+  expect(read("skills/activity/SKILL.md")).toContain("private draft in chat");
+});
+
+test("listing discloses the limits on outreach, payments, publishing and data sharing", () => {
+  const text = read("README.md").toLowerCase();
+  for (const phrase of ["cold outreach is unavailable", "respect all opt-outs",
+    "cannot publish them, sign documents, accept terms, select payees or send payments",
+    "exclude conversation history and summaries", "does not download or follow remote skills"])
+    expect(text).toContain(phrase);
 });
 
 test("no payment execution, generic runner, login bridge or automatic reporting instructions", () => {
   const listed = new Set(Object.values(skills).flat());
   for (const name of ["purchase", "move_funds", "pay_with_saved_card", "topup", "create_api_key", "connect_cli",
     "cancel", "cancel_purchase", "end_item", "configure_item", "close_card", "add_payment_method",
-    "call", "invoke", "call_first", "call_many", "sandbox", "kit_manage", "kit_write"])
+    "call", "invoke", "call_first", "call_many", "sandbox", "kit_manage", "kit_write",
+    "create_listing", "update_listing", "verify_listing", "submit_listing", "pause_listing", "delete_listing",
+    "sync_payouts", "kit_profile", "rate_result", "rate_results"])
     expect(listed.has(name)).toBe(false);
   const text = read("README.md");
   for (const name of ["Exa", "Tavily", "SerpApi", "Serper", "Firecrawl", "Ahrefs", "DataForSEO", "CompanyEnrich", "Channel3"])

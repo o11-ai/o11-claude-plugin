@@ -2,7 +2,7 @@
 
 [o11 Wallet](o11/README.md) connects Claude to your o11 workspace. The `agent-wallet-for-o11` plugin includes ten skills and one remote MCP server. All plugin files are in `o11/`. No build or package install is required.
 
-**Version 0.3.1 is for review only.** Wait for the server to support restricted access before connecting. If sign-in requests `wallet:tools`, stop. This plugin requires `wallet:claude-directory offline_access` at `https://go.o11.ai/mcp/claude-directory`.
+**Version 0.3.2 is for review only.** Wait for the server to support restricted access before connecting. If sign-in requests `wallet:tools`, stop. This plugin requires `wallet:claude-directory offline_access` at `https://go.o11.ai/mcp/claude-directory`.
 
 ## Offline checks
 
@@ -14,7 +14,7 @@ claude plugin validate --strict ./o11
 claude plugin validate --strict ./o11/skills
 ```
 
-The tests inspect files and a synthetic inventory of 119 tools. They make no network calls.
+The tests inspect files and a synthetic inventory of 113 tools. They make no network calls.
 
 ## Release checks
 

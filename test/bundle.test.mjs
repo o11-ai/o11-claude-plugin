@@ -8,11 +8,11 @@ const read = file => readFileSync(join(root, file), "utf8");
 const skills = {
   access: ["cards","connection_permissions","create_card","update_card","card_usage","api_keys","revoke_api_key","connections","connect_account","account_request","account_status","reconnect_account","update_account","remove_account","check_account"],
   team: ["list_members","list_join_requests","get_workspace","list_agent_connections","request_permissions","invite_member","cancel_invitation","rename_workspace","decide_join_request","set_member_role","remove_member","revoke_agent_connection","lower_agent_permissions"],
-  billing: ["balance","list_wallets","wallet_members","billing_activity","payment_methods","auto_reload","allowances","create_wallet","update_wallet","set_wallet_access","set_auto_reload","close_card","issue_card","resend_card_invitation","decide_allowance_request","add_payment_method","request_allowance_increase","billing_details","set_billing_details","invoices","invoice_link","resend_invoice","topup_limits","topup_status"],
+  billing: ["balance","list_wallets","wallet_members","billing_activity","payment_methods","auto_reload","allowances","create_wallet","update_wallet","set_wallet_access","set_auto_reload","issue_card","resend_card_invitation","decide_allowance_request","request_allowance_increase","billing_details","set_billing_details","invoices","invoice_link","resend_invoice","topup_limits","topup_status"],
   settings: ["get_settings","security_links","oauth_apps","update_profile","update_notifications","update_tool_settings","save_delivery_profile","appeal_restriction"],
   catalog: ["search_catalog","providers","inspect","catalog_price","get_configuration","quote","search_listings","list_reviews"],
-  orders: ["search_products","get_purchase_price","get_purchase","list_purchases","update_purchase","cancel_purchase","list_items","get_item","list_item_events","end_item","configure_item","add_note"],
-  activity: ["get_invocation","list_invocations","get_run","cancel","rate_result","rate_results"],
+  orders: ["search_products","get_purchase_price","get_purchase","list_purchases","update_purchase","list_items","get_item","list_item_events","add_note"],
+  activity: ["get_invocation","list_invocations","get_run","rate_result","rate_results"],
   support: ["list_reports","get_report","create_report","add_report_info"],
   selling: ["seller_listings","seller_listing","seller_orders","seller_buyers","seller_payouts","seller_activity","seller_changes","seller_link","create_listing","update_listing","verify_listing","submit_listing","sync_payouts","pause_listing","delete_listing","block_buyer"],
   operations: ["sandbox_list","sandbox_providers","sandbox_pricing","sandbox_sizes","kit_read","kit_pause_schedule","kit_run","kit_inventory","kit_publisher","kit_remove","kit_profile","kit_create","kit_withdraw"],
@@ -40,7 +40,8 @@ test("the directory listing identifies o11 and links to the right public pages",
   expect(manifest.name).toBe("agent-wallet-for-o11");
   expect(manifest.displayName).toBe("o11 Wallet");
   expect(manifest.author).toEqual({ name: "o11 Wallet Team", url: "https://o11.ai" });
-  expect(manifest.version).toBe("0.3.1");
+  expect(manifest.version).toBe("0.3.2");
+  expect(read("../README.md")).toContain("Version " + manifest.version + " is for review only.");
   expect(manifest.license).toBe("MIT");
   expect(manifest.repository).toBe("https://github.com/o11-ai/o11-claude-plugin");
   expect(manifest.documentationUrl).toBe(manifest.repository + "/blob/main/o11/README.md");
@@ -86,7 +87,9 @@ test("setup and every skill require a fresh, verified directory grant before too
 
 test("skill dependencies match the synthetic directory inventory", () => {
   const inventory = new Set(Object.values(skills).flat());
-  expect(inventory.size).toBe(119);
+  expect(inventory.size).toBe(113);
+  expect(read("../README.md")).toContain(inventory.size + " tools");
+  expect(read("README.md")).toContain("Up to " + inventory.size + " tools");
   const listing = read("README.md").split("## Tools")[1].split("## ")[0];
   expect([...listing.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).sort()).toEqual([...inventory].sort());
   for (const [name, tools] of Object.entries(skills)) {
@@ -117,12 +120,30 @@ test("repository has only public source and validation files", () => {
   visit("");
   expect(actual.sort()).toEqual(expected.sort());
   expect(read("LICENSE")).toContain("MIT License");
+});
+
+test("support and feedback require explicit consent for every write", () => {
+  for (const [name, writes] of Object.entries({
+    support: ["create_report", "add_report_info"],
+    activity: ["rate_result", "rate_results"],
+  })) {
+    const skill = read("skills/" + name + "/SKILL.md");
+    const consent = skill.split("\n").find(line => line.includes("`userRequested: true`"));
+    expect(consent).toContain("only after confirmation");
+    for (const tool of writes) expect(consent).toContain("`" + tool + "`");
+  }
   expect(read("skills/support/SKILL.md")).toContain("Only use `create_report` if the user explicitly asks");
+  const activity = read("skills/activity/SKILL.md");
+  expect(activity).toContain("only when the user explicitly asks");
+  expect(activity).toContain("Omit the `reason` field from ratings and issue flags");
+  expect(activity).toContain("Issue flags are private");
+  expect(activity).toContain("review text can be public");
 });
 
 test("no payment execution, generic runner, login bridge or automatic reporting instructions", () => {
   const listed = new Set(Object.values(skills).flat());
   for (const name of ["purchase", "move_funds", "pay_with_saved_card", "topup", "create_api_key", "connect_cli",
+    "cancel", "cancel_purchase", "end_item", "configure_item", "close_card", "add_payment_method",
     "call", "invoke", "call_first", "call_many", "sandbox", "kit_manage", "kit_write"])
     expect(listed.has(name)).toBe(false);
   const text = read("README.md");
@@ -130,13 +151,18 @@ test("no payment execution, generic runner, login bridge or automatic reporting 
     expect(text).toContain(name);
   expect(text).toContain("o11 processes financial transactions");
   expect(text).toContain("cannot create a checkout");
+  expect(text).toContain("cannot execute provider jobs or generate images, video or audio");
+  expect(text).toContain("for every purchase or renewal");
+  expect(read("skills/orders/SKILL.md")).toContain("`autoRenew: false`");
   expect(text).toContain("Existing image search");
   expect(text).toContain("Shopping results");
 });
 
 test("distinguishes the skill destination from service-side processing and retention", () => {
   const disclosure = read("README.md").split("## What gets sent and stored")[1];
-  for (const phrase of ["only through the declared o11 connector", "PostHog", "filtered listing search text",
-    "error messages and rating reasons", "200 characters per field", "longer than 30 days", "previous 30 minutes", "for adults"])
+  for (const phrase of ["only through the declared o11 connector", "PostHog", "excludes search text, rating text and error messages",
+    "Channel3 for product searches", "longer than 30 days", "previous 30 minutes", "for adults"])
     expect(disclosure).toContain(phrase);
+  expect(read("README.md")).toContain("does not save the query or send it to an AI model");
+  expect(disclosure).not.toMatch(/Gemini|filtered listing search text|200 characters per field/);
 });
